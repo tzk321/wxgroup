@@ -1,0 +1,47 @@
+# wxbot 群聊策略 —— 放在 ~/shit-projects/wxbot/groups.toml
+# 改完不用重启微信，只 wxbotctl bot off && bot on
+
+# 兜底：所有群都按这个来（只回 @）
+[group."*"]
+enabled = true
+mode = "at"                 # off | at | prefix | keyword | always
+bot_names = ["小助手", "tzk"]  # 自己在群里的昵称，识别 @ / 防循环
+owner_names = ["tzk"]        # 这几个人在群里说话不用 @ 也接
+allow = ["*"]                # 群名或 xxx@chatroom，支持末尾 *
+deny = []
+owner_always = true
+
+[group."*".limits]
+cooldown = 20                # 同群两条回复最小间隔（秒）
+burst = 8                    # 聚合窗口：最后一句话落定 8s 再回
+max_per_hour = 20            # 每小时最多回几条
+quiet = ["01:00", "08:00"]   # 静默，跨零点这么写
+loop_window = 4              # 连续 4 条都是自己发的就停手
+
+[group."*".session]
+context_msgs = 12
+one_session = true           # 全群一个上下文（false=按人拆）
+mention_in_reply = false     # 真 @ 会弹选人层，默认别开
+name_prefix = true           # 不 @ 就写「阿强：」
+max_reply_chars = 300
+
+# 抬一档：这个群是玩的，谁说话都接，但一小时只放 10 条
+[group."摸鱼群"]
+mode = "always"
+[group."摸鱼群".limits]
+cooldown = 60
+max_per_hour = 10
+
+# 带前缀触发，别刷屏
+[group."桂院 2024"]
+mode = "at"
+prefix = ["追"]
+keywords = ["机器人"]
+[group."桂院 2024".limits]
+cooldown = 30
+max_per_hour = 12
+
+# 只读不回的群（比如工作群），直接关
+[group."XX 项目群"]
+enabled = false
+mode = "off"
